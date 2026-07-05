@@ -1,0 +1,192 @@
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--cream);
+}
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--sidebar-w);
+  padding: var(--space-lg) var(--space-md);
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  transition: width var(--transition-base);
+}
+
+.sidebar-collapsed .sidebar {
+  width: var(--sidebar-w-collapsed);
+}
+
+.sidebar-collapsed .sidebar-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  margin-bottom: var(--space-xl);
+  min-height: 40px;
+}
+
+.sidebar-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--sage);
+  color: var(--text-inverse);
+  font-family: var(--ff-heading);
+  font-weight: var(--fw-medium);
+  font-size: var(--text-sm);
+}
+
+.sidebar-brand-name {
+  font-family: var(--ff-heading);
+  font-weight: var(--fw-medium);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-sm) var(--space-sm);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--ff-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sidebar-link lucide-icon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.sidebar-link:hover {
+  background-color: var(--sage-tint);
+}
+
+.sidebar-link,
+.topbar-link {
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-link.active {
+  background-color: var(--sage-tint);
+  color: var(--sage);
+}
+
+.sidebar-link.active lucide-icon {
+  color: var(--sage);
+}
+
+.sidebar-label {
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
+/* Collapsed: center icons and show tooltip to the right of each link. */
+.sidebar-collapsed .sidebar-link {
+  gap: 0;
+  justify-content: center;
+}
+
+.sidebar-collapsed .sidebar-link[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--ink);
+  color: var(--text-inverse);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1100;
+}
+
+/* ── Content column ───────────────────────────────────────── */
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  padding: 0 var(--space-xl);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--ff-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.topbar-link lucide-icon {
+  color: var(--text-secondary);
+}
+
+.topbar-link:hover {
+  background-color: var(--sage-tint);
+}
+
+.page-content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-xl) var(--space-2xl);
+}

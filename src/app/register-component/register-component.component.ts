@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
   selector: 'app-register-component',
   standalone:false,
   templateUrl: './register-component.component.html',
-  styleUrl: './register-component.component.css'
+  styleUrl: './register-component.component.scss'
 })
 export class RegisterComponentComponent {
 
@@ -19,8 +19,8 @@ export class RegisterComponentComponent {
     password: ''
   };
 
-  errorMessage: string = '';
-  isLoading: boolean = false;
+  errorMessage = '';
+  isLoading = false;
 
   constructor(
     private authService: AuthService,

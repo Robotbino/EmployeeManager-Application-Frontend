@@ -1,0 +1,52 @@
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed">
+
+   <aside class="sidebar">
+      <div class="sidebar-brand">
+         <span class="sidebar-brand-mark">EM</span>
+         <span class="sidebar-label sidebar-brand-name">Employee Manager</span>
+      </div>
+
+      <nav class="sidebar-nav">
+         <a routerLink="/home" routerLinkActive="active" class="sidebar-link tooltips"
+            [attr.data-tooltip]="sidebarCollapsed ? 'Employees' : null">
+            <lucide-icon name="layout-dashboard" [size]="20" [strokeWidth]="1.75"></lucide-icon>
+            <span class="sidebar-label">Employees</span>
+         </a>
+      </nav>
+
+      <div class="sidebar-footer">
+         <button type="button" class="sidebar-link tooltips" (click)="onLogout()"
+            [attr.data-tooltip]="sidebarCollapsed ? 'Log out' : null">
+            <lucide-icon name="log-out" [size]="20" [strokeWidth]="1.75"></lucide-icon>
+            <span class="sidebar-label">Log out</span>
+         </button>
+         <button type="button" class="sidebar-link sidebar-toggle" (click)="toggleSidebar()"
+            [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+            <lucide-icon name="panel-left" [size]="20" [strokeWidth]="1.75"></lucide-icon>
+            <span class="sidebar-label">Collapse</span>
+         </button>
+      </div>
+   </aside>
+
+   <div class="shell-content">
+      <header class="topbar">
+         <button type="button" class="topbar-link">
+            <lucide-icon name="calendar" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+            Calendar
+         </button>
+         <button type="button" class="topbar-link">
+            <lucide-icon name="users" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+            Candidates
+         </button>
+         <button type="button" class="topbar-link">
+            <lucide-icon name="briefcase" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+            Career Site
+         </button>
+      </header>
+
+      <main class="page-content">
+         <router-outlet></router-outlet>
+      </main>
+   </div>
+
+</div>
