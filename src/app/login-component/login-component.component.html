@@ -1,43 +1,39 @@
-<div class="container">
-  <img class="loginImage" src="assets/NovaCode.png" alt="NovaCode logo" />
-  <h1 class="welcomeMsg">Welcome back to NovaCode!</h1>
-  <div class="signinBlock" >
+<div class="auth-page">
+  <img class="auth-logo" src="assets/NovaCode.png" alt="NovaCode logo" />
+  <h1 class="auth-title">Welcome back to NovaCode!</h1>
+
+  <div class="auth-card">
     <form (ngSubmit)="onLogin()">
 
       <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
         {{ errorMessage }}
       </div>
 
-      <div data-mdb-input-init class="form-outline mb-4">
-        <input type="email" id="loginName" placeholder="Please enter your email" class="form-input"
+      <div class="form-group">
+        <label for="loginName">Email or username</label>
+        <input type="email" id="loginName" class="form-control" placeholder="Enter your email"
           [(ngModel)]="loginData.email" name="email" required />
-        <label class="form-label" for="loginName">Email or username</label>
       </div>
 
-
-      <div data-mdb-input-init class="form-outline">
-        <input type="password" id="loginPassword" placeholder="Please enter your password" class="form-input"
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password"
           [(ngModel)]="loginData.password" name="password" required />
-        <label class="form-label" for="loginPassword">Password</label>
       </div>
 
-
-      <div class="rememberMeBlock">
-        <div class="form-check">
-          <input class="form-check-input" type="checkbox" value="" id="loginCheck" checked />
-          <label class="form-check-label" for="loginCheck"> Remember me </label>
-        </div>
-
-        <div class="forgotPassBlock">
-          <a href="#!">Forgot password?</a>
-        </div>
+      <div class="auth-options">
+        <span class="auth-check">
+          <input type="checkbox" id="loginCheck" checked />
+          <label for="loginCheck">Remember me</label>
+        </span>
+        <a href="#!">Forgot password?</a>
       </div>
-      <button type="submit" class="btn-SignIn" [disabled]="isLoading">
+
+      <button type="submit" class="btn btn-primary auth-submit" [disabled]="isLoading">
         {{ isLoading ? 'Signing in...' : 'Sign in' }}
       </button>
-      <div class="">
-        <p>Not a member? <a routerLink="/register">Register</a></p>
-      </div>
+
+      <p class="auth-alt">Not a member? <a routerLink="/register">Register</a></p>
     </form>
   </div>
 </div>

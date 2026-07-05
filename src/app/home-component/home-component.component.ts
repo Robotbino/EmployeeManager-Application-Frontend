@@ -16,8 +16,17 @@ export class HomeComponentComponent implements OnInit {
   public editEmployee?: Employee;
   public deleteEmployee?: Employee;
   public activeModal: 'add' | 'edit' | 'delete' | null = null;
+  public failedImages = new Set<number>();
 
   constructor(private employeeService: EmployeeService){}
+
+  public getInitials(name?: string): string {
+    if (!name) { return '?'; }
+    const parts = name.trim().split(/\s+/);
+    const first = parts[0]?.charAt(0) ?? '';
+    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+    return (first + last).toUpperCase();
+  }
 
 
   ngOnInit(): void {

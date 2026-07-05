@@ -18,7 +18,13 @@
       <div *ngFor="let employee of employees">
          <div class="subcard">
             <div class="cardHearder">
-               <img src="{{employee?.imageUrl}}" alt="" class="employeeProfile">
+               <div class="employee-avatar">
+                  <img *ngIf="employee.imageUrl && !failedImages.has(employee.id)"
+                     src="{{employee.imageUrl}}" [alt]="employee.name" class="employeeProfile"
+                     (error)="failedImages.add(employee.id)">
+                  <span *ngIf="!employee.imageUrl || failedImages.has(employee.id)"
+                     class="avatar-initials">{{ getInitials(employee.name) }}</span>
+               </div>
             </div>
             <div class="nameJob">
                <h5>{{employee?.name}}</h5>

@@ -242,6 +242,100 @@ lucide-icon {
   color: var(--text-tertiary);
 }
 
+.form-control:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 30px var(--surface) inset !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ── Auth pages (login / register) ────────────────────────── */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-xl);
+  background-color: var(--cream);
+}
+
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-title {
+  margin: var(--space-md) 0 var(--space-lg);
+  font-size: var(--text-2xl);
+  color: var(--sage);
+  text-align: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-xl);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.auth-options a {
+  color: var(--terracotta);
+  text-decoration: none;
+}
+
+.auth-options a:hover {
+  text-decoration: underline;
+}
+
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.auth-check input {
+  accent-color: var(--sage);
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: var(--space-xs);
+}
+
+.auth-alt {
+  margin-top: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.auth-alt a {
+  color: var(--sage);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.auth-alt a:hover {
+  text-decoration: underline;
+}
+
 /* ── Modals ───────────────────────────────────────────────── */
 @keyframes overlay-fade-in {
   from { opacity: 0; }

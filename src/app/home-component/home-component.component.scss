@@ -43,6 +43,11 @@
   padding-top: var(--space-sm);
 }
 
+.employee-avatar {
+  width: 96px;
+  height: 96px;
+}
+
 .employeeProfile {
   width: 96px;
   height: 96px;
@@ -50,6 +55,21 @@
   object-fit: cover;
   border: 3px solid var(--border);
   background-color: var(--cream);
+}
+
+.avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-full);
+  border: 3px solid var(--border);
+  background-color: var(--sage-tint);
+  color: var(--sage);
+  font-family: var(--ff-heading);
+  font-weight: var(--fw-medium);
+  font-size: var(--text-2xl);
 }
 
 .nameJob {
