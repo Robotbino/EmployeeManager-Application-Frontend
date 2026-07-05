@@ -1,0 +1,134 @@
+/* ── Page header ──────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  flex-wrap: wrap;
+}
+
+.page-title {
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* ── Employee card ────────────────────────────────────────── */
+.subcard {
+  display: flex;
+  width: 300px;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+
+.subcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.cardHearder {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-sm);
+}
+
+.employeeProfile {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 3px solid var(--border);
+  background-color: var(--cream);
+}
+
+.nameJob {
+  text-align: center;
+}
+
+.nameJob h5 {
+  font-family: var(--ff-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-xs) 0;
+}
+
+.nameJob p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.cardemployeeContactDetails {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cardemployeeContactDetails ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cardemployeeContactDetails li {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+.cardemployeeContactDetails li lucide-icon {
+  flex-shrink: 0;
+  color: var(--sage);
+}
+
+.contact-info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-info a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.contact-info a:hover {
+  color: var(--sage);
+  text-decoration: underline;
+}
+
+/* ── Card actions ─────────────────────────────────────────── */
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: auto;
+}
+
+.card-actions .btn {
+  padding: var(--space-xs);
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+}

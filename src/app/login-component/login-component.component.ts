@@ -6,7 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router';
   selector: 'app-login-component',
   standalone:false,
   templateUrl: './login-component.component.html',
-  styleUrl: './login-component.component.css'
+  styleUrl: './login-component.component.scss'
 })
 export class LoginComponentComponent implements OnInit {
  loginData: AuthenticationRequest = {
@@ -14,9 +14,9 @@ export class LoginComponentComponent implements OnInit {
     password: ''
   };
 
-  errorMessage: string = '';
-  isLoading: boolean = false;
-  returnUrl: string = '/home';
+  errorMessage = '';
+  isLoading = false;
+  returnUrl = '/home';
 
   constructor(
     private authService: AuthService,

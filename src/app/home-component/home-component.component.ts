@@ -1,9 +1,5 @@
 import { Component } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
-import { NgModel } from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { CommonModule } from '@angular/common';
+import { NgForm } from '@angular/forms';
 import { Employee } from '../employee';
 import { EmployeeService } from '../employee.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -12,13 +8,14 @@ import { OnInit } from '@angular/core';
   selector: 'app-home-component',
   standalone:false,
   templateUrl: './home-component.component.html',
-  styleUrl: './home-component.component.css'
+  styleUrl: './home-component.component.scss'
 })
 export class HomeComponentComponent implements OnInit {
 
   public employees!: Employee[];
   public editEmployee?: Employee;
   public deleteEmployee?: Employee;
+  public activeModal: 'add' | 'edit' | 'delete' | null = null;
 
   constructor(private employeeService: EmployeeService){}
 
@@ -26,7 +23,7 @@ export class HomeComponentComponent implements OnInit {
   ngOnInit(): void {
       this.getEmployees();
   }
-  
+
   public getEmployees(): void {
     this.employeeService.getEmployees().subscribe(
       (response:Employee[])=>{
@@ -40,11 +37,11 @@ export class HomeComponentComponent implements OnInit {
   }
 
   public onAddEmployee(addForm: NgForm): void {
-   document.getElementById('add-employee-form')?.click();
     this.employeeService.addEmployees(addForm.value).subscribe(
       (response: Employee) => {
         console.log(response);
         this.getEmployees();
+        this.closeModal();
         addForm.reset();
       },
       (error: HttpErrorResponse) => {
@@ -59,6 +56,7 @@ export class HomeComponentComponent implements OnInit {
       (response: Employee) => {
         console.log(response);
         this.getEmployees();
+        this.closeModal();
       },
       (error: HttpErrorResponse) => {
         alert(error.message);
@@ -71,6 +69,7 @@ export class HomeComponentComponent implements OnInit {
       (response: void) => {
         console.log(response);
         this.getEmployees();
+        this.closeModal();
       },
       (error: HttpErrorResponse) => {
         alert(error.message);
@@ -96,29 +95,18 @@ export class HomeComponentComponent implements OnInit {
   }
 
 
-  public onOpenModal(employee: Employee | null,mode: string){
-    const container = document.getElementById("main-container");
-    const togglerButton = document.createElement('button');
-    console.log("This thing did trigger")
-    //if we do not specify that this section needs to be button it makes it a submit
-    togglerButton.type = 'button';
-    //We can chain css properties like so
-    togglerButton.style.display = 'none';
-    togglerButton.setAttribute('data-toggle','modal')
-    if(mode === 'add'){
-      togglerButton.setAttribute('data-target','#addEmployeeModal')
-    }
-    if(mode === 'delete'){
-      this.deleteEmployee = employee!;
-      togglerButton.setAttribute('data-target','#deleteEmployeeModal')
-    }
-    if(mode === 'update'){
+  public openModal(employee: Employee | null, mode: 'add' | 'edit' | 'delete'): void {
+    if (mode === 'edit') {
       this.editEmployee = employee!;
-      togglerButton.setAttribute('data-target','#updateEmployeeModal')
     }
-    container?.appendChild(togglerButton);
-    console.log(togglerButton)
-    togglerButton.click();
+    if (mode === 'delete') {
+      this.deleteEmployee = employee!;
+    }
+    this.activeModal = mode;
+  }
+
+  public closeModal(): void {
+    this.activeModal = null;
   }
 
 }
