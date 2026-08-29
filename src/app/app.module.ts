@@ -4,8 +4,19 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, PanelLeft, LayoutDashboard, Search, Plus, Pencil,
-  Trash2, Mail, Phone, Calendar, Users, Briefcase, LogOut, X } from 'lucide-angular';
+import {
+  LucideAngularModule,
+  // shell
+  PanelLeft, LayoutDashboard, Menu, ChevronDown, LogOut,
+  // actions
+  Plus, Pencil, Trash2, X, Check, RefreshCw,
+  // states
+  Inbox, SearchX, TriangleAlert,
+  // toasts
+  CircleCheck, CircleAlert, Info,
+  // theme
+  Sun, Moon, Monitor,
+} from 'lucide-angular';
 import { EmployeeService } from './employee.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -16,6 +27,13 @@ import { MainLayoutComponent } from './main-layout/main-layout.component';
 import { AuthService } from './auth-service.service';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './auth.interceptor';
+
+// Standalone UI primitives
+import { AvatarComponent } from './shared/avatar.component';
+import { ToastHostComponent } from './shared/toast-host.component';
+import { EmptyStateComponent } from './shared/empty-state.component';
+import { UserMenuComponent } from './shared/user-menu.component';
+import { ThemeToggleComponent } from './shared/theme-toggle.component';
 
 
 @NgModule({
@@ -33,10 +51,22 @@ import { AuthInterceptor } from './auth.interceptor';
     FormsModule,
     CommonModule,
     AppRoutingModule,
-    LucideAngularModule.pick({ PanelLeft, LayoutDashboard, Search, Plus, Pencil,
-      Trash2, Mail, Phone, Calendar, Users, Briefcase, LogOut, X }),
+    // Icons are registered once here; a name that is not picked renders blank
+    // rather than erroring, so keep this list in sync with the templates.
+    LucideAngularModule.pick({
+      PanelLeft, LayoutDashboard, Menu, ChevronDown, LogOut,
+      Plus, Pencil, Trash2, X, Check, RefreshCw,
+      Inbox, SearchX, TriangleAlert,
+      CircleCheck, CircleAlert, Info,
+      Sun, Moon, Monitor,
+    }),
+    AvatarComponent,
+    ToastHostComponent,
+    EmptyStateComponent,
+    UserMenuComponent,
+    ThemeToggleComponent,
   ],
-  providers: [EmployeeService,AuthService,
+  providers: [EmployeeService, AuthService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

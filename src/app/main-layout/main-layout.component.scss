@@ -1,29 +1,43 @@
+/* ── Shell ────────────────────────────────────────────────────
+   Three responsive tiers:
+     >=1024px  full sidebar (user may collapse it)
+     768-1023  icon-only sidebar, collapse forced
+     <768px    off-canvas drawer over the content
+   ─────────────────────────────────────────────────────────── */
 .app-shell {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
   min-height: 100vh;
-  background-color: var(--cream);
+  background-color: var(--bg-app);
+  transition: grid-template-columns var(--transition-slow);
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: var(--sidebar-w-collapsed) 1fr;
+}
+
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* lets the table shrink instead of forcing the grid wider */
+}
+
+.shell-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background-color: var(--scrim);
+  animation: overlay-fade-in var(--transition-fast);
 }
 
 /* ── Sidebar ──────────────────────────────────────────────── */
 .sidebar {
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  width: var(--sidebar-w);
+  gap: var(--space-lg);
   padding: var(--space-lg) var(--space-md);
-  background-color: var(--surface);
+  background-color: var(--bg-chrome);
   border-right: 1px solid var(--border);
-  overflow: hidden;
-  transition: width var(--transition-base);
-}
-
-.sidebar-collapsed .sidebar {
-  width: var(--sidebar-w-collapsed);
-}
-
-.sidebar-collapsed .sidebar-label {
-  opacity: 0;
-  width: 0;
   overflow: hidden;
 }
 
@@ -31,8 +45,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
-  margin-bottom: var(--space-xl);
+  padding: 0 var(--space-sm);
   min-height: 40px;
 }
 
@@ -41,37 +54,38 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
-  background-color: var(--sage);
+  background-color: var(--accent);
   color: var(--text-inverse);
   font-family: var(--ff-heading);
   font-weight: var(--fw-medium);
   font-size: var(--text-sm);
+  letter-spacing: 0.02em;
 }
 
 .sidebar-brand-name {
   font-family: var(--ff-heading);
-  font-weight: var(--fw-medium);
   font-size: var(--text-base);
+  font-weight: var(--fw-medium);
   color: var(--text-primary);
   white-space: nowrap;
 }
 
 .sidebar-nav {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  flex: 1;
 }
 
 .sidebar-footer {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  padding-top: var(--space-md);
   border-top: 1px solid var(--border);
+  padding-top: var(--space-md);
 }
 
 .sidebar-link {
@@ -83,110 +97,220 @@
   background: none;
   border: none;
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font-family: var(--ff-body);
   font-size: var(--text-sm);
   font-weight: var(--fw-medium);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-link:hover {
+  background-color: var(--hover);
+  color: var(--text-primary);
 }
 
 .sidebar-link lucide-icon {
   flex-shrink: 0;
-  color: var(--text-secondary);
 }
 
-.sidebar-link:hover {
-  background-color: var(--sage-tint);
-}
-
-.sidebar-link,
-.topbar-link {
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
+/* Active nav is the one place sage carries a filled weight in the chrome. */
 .sidebar-link.active {
-  background-color: var(--sage-tint);
-  color: var(--sage);
-}
-
-.sidebar-link.active lucide-icon {
-  color: var(--sage);
+  background-color: var(--accent-tint);
+  color: var(--accent);
 }
 
 .sidebar-label {
-  white-space: nowrap;
-  transition: opacity var(--transition-fast);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Collapsed: center icons and show tooltip to the right of each link. */
-.sidebar-collapsed .sidebar-link {
-  gap: 0;
+/* ── Collapsed sidebar ────────────────────────────────────── */
+.sidebar-collapsed .sidebar {
+  padding-left: var(--space-sm);
+  padding-right: var(--space-sm);
+}
+
+.sidebar-collapsed .sidebar-label {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-link,
+.sidebar-collapsed .sidebar-brand {
   justify-content: center;
+  padding-left: var(--space-xs);
+  padding-right: var(--space-xs);
 }
 
-.sidebar-collapsed .sidebar-link[data-tooltip]:hover::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background-color: var(--ink);
-  color: var(--text-inverse);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 1100;
+.sidebar-collapsed .sidebar-toggle lucide-icon {
+  transform: rotate(180deg);
 }
 
-/* ── Content column ───────────────────────────────────────── */
-.shell-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
+/* ── Topbar ───────────────────────────────────────────────── */
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-xs);
+  gap: var(--space-md);
   height: var(--topbar-h);
   flex-shrink: 0;
   padding: 0 var(--space-xl);
+  background-color: var(--bg-chrome);
   border-bottom: 1px solid var(--border);
 }
 
-.topbar-link {
+.topbar-title {
+  font-family: var(--ff-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Search takes the slack, pushing the user menu to the right edge.
+   The form inside stays shrink-wrapped so its magnifier ::before sits
+   against the input rather than the far side of the topbar. */
+.topbar-search {
+  flex: 1;
   display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.topbar-user {
+  flex-shrink: 0;
+}
+
+.topbar-menu {
+  display: none;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
+  justify-content: center;
+  padding: var(--space-xs);
   background: none;
   border: none;
   border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-family: var(--ff-body);
-  font-size: var(--text-sm);
-  font-weight: var(--fw-medium);
-  cursor: pointer;
-}
-
-.topbar-link lucide-icon {
   color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.topbar-link:hover {
-  background-color: var(--sage-tint);
+.topbar-menu:hover {
+  background-color: var(--hover);
+  color: var(--text-primary);
 }
 
+/* ── Page content ─────────────────────────────────────────── */
 .page-content {
   flex: 1;
   min-width: 0;
-  padding: var(--space-xl) var(--space-2xl);
+  padding: var(--space-xl);
+}
+
+/* ── Tablet: force icon-only, hide the manual toggle ──────── */
+@media (max-width: 1023px) {
+  .app-shell,
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: var(--sidebar-w-collapsed) 1fr;
+  }
+
+  .sidebar .sidebar-label {
+    display: none;
+  }
+
+  .sidebar .sidebar-link,
+  .sidebar .sidebar-brand {
+    justify-content: center;
+    padding-left: var(--space-xs);
+    padding-right: var(--space-xs);
+  }
+
+  .sidebar-footer {
+    display: none; /* nothing to collapse to at this width */
+  }
+
+  .topbar {
+    padding: 0 var(--space-lg);
+  }
+
+  .searchBar .form-control {
+    width: 220px;
+  }
+}
+
+/* ── Mobile: off-canvas drawer ────────────────────────────── */
+@media (max-width: 767px) {
+  .app-shell,
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: var(--z-drawer);
+    width: var(--sidebar-w);
+    padding: var(--space-lg) var(--space-md);
+    transform: translateX(-100%);
+    transition: transform var(--transition-slow);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .drawer-open .sidebar {
+    transform: translateX(0);
+  }
+
+  /* Inside the drawer the sidebar is full-width again, so labels return. */
+  .sidebar .sidebar-label {
+    display: inline;
+  }
+
+  .sidebar .sidebar-link,
+  .sidebar .sidebar-brand {
+    justify-content: flex-start;
+    padding-left: var(--space-sm);
+    padding-right: var(--space-sm);
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .topbar-menu {
+    display: inline-flex;
+  }
+
+  .topbar {
+    gap: var(--space-sm);
+    padding: 0 var(--space-md);
+  }
+
+  .topbar-title {
+    font-size: var(--text-lg);
+  }
+
+  .topbar-search .searchBar {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .searchBar .form-control {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page-content {
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+/* Below ~480px the title and search cannot share a row. */
+@media (max-width: 480px) {
+  .topbar-title {
+    display: none;
+  }
 }

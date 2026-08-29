@@ -22,13 +22,30 @@ export interface AuthenticationResponse {
   lastName?: string;
 }
 
+/**
+ * The signed-in person. Distinct from Employee: a User authenticates,
+ * an Employee is a record being managed. See CONTEXT.md.
+ */
+export interface AuthUser {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+const TOKEN_KEY = 'auth_token';
+const USER_KEY = 'auth_user';
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private apiServerUrl = environment.apiBaseUrl;
+
   private tokenSubject = new BehaviorSubject<string | null>(this.getStoredToken());
   public token$ = this.tokenSubject.asObservable();
+
+  private currentUserSubject = new BehaviorSubject<AuthUser | null>(this.getStoredUser());
+  public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(private http: HttpClient) { }
 
@@ -40,7 +57,7 @@ export class AuthService {
       `${this.apiServerUrl}/api/v1/auth/register`,
       request
     ).pipe(
-      tap(response => this.handleAuthenticationSuccess(response))
+      tap(response => this.handleAuthenticationSuccess(response, request))
     );
   }
 
@@ -52,27 +69,67 @@ export class AuthService {
       `${this.apiServerUrl}/api/v1/auth/authenticate`,
       request
     ).pipe(
-      tap(response => this.handleAuthenticationSuccess(response))
+      tap(response => this.handleAuthenticationSuccess(response, request))
     );
   }
 
   /**
-   * Store token and update subject
+   * Store the token AND the identity that came back with it.
+   *
+   * The API returns firstName/lastName/email alongside the token, but they are
+   * optional on the response, so we fall back to what the caller submitted and
+   * finally to the local part of the email — the UI must always have something
+   * to address the person by.
    */
- private handleAuthenticationSuccess(response: AuthenticationResponse): void {
-  if (response.access_token) {
-    localStorage.setItem('auth_token', response.access_token);
-    this.tokenSubject.next(response.access_token);
-  }
-}
+  private handleAuthenticationSuccess(
+    response: AuthenticationResponse,
+    request?: Partial<RegisterRequest & AuthenticationRequest>
+  ): void {
+    if (!response.access_token) {
+      return;
+    }
 
-  
+    localStorage.setItem(TOKEN_KEY, response.access_token);
+    this.tokenSubject.next(response.access_token);
+
+    const email = response.email ?? request?.email ?? '';
+    const user: AuthUser = {
+      firstName: response.firstName ?? request?.firstName ?? this.nameFromEmail(email),
+      lastName: response.lastName ?? request?.lastName ?? '',
+      email,
+    };
+
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.currentUserSubject.next(user);
+  }
+
+  private nameFromEmail(email: string): string {
+    const local = email.split('@')[0] ?? '';
+    return local ? local.charAt(0).toUpperCase() + local.slice(1) : 'Account';
+  }
 
   /**
    * Get stored token from localStorage
    */
   private getStoredToken(): string | null {
-    return localStorage.getItem('auth_token');
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  /**
+   * Get the stored identity. Tolerates corrupt/absent JSON — a bad cached user
+   * must never prevent the app from booting.
+   */
+  private getStoredUser(): AuthUser | null {
+    const raw = localStorage.getItem(USER_KEY);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as AuthUser;
+    } catch {
+      localStorage.removeItem(USER_KEY);
+      return null;
+    }
   }
 
   /**
@@ -80,6 +137,13 @@ export class AuthService {
    */
   public getToken(): string | null {
     return this.tokenSubject.value;
+  }
+
+  /**
+   * Get current user value
+   */
+  public getCurrentUser(): AuthUser | null {
+    return this.currentUserSubject.value;
   }
 
   /**
@@ -93,7 +157,9 @@ export class AuthService {
    * Logout user
    */
   public logout(): void {
-    localStorage.removeItem('auth_token');
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     this.tokenSubject.next(null);
+    this.currentUserSubject.next(null);
   }
 }

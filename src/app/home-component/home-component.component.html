@@ -1,73 +1,144 @@
 <div id="main-container">
+
    <div class="page-header">
-      <h1 class="page-title">Employees</h1>
-      <div class="page-actions">
-         <form class="searchBar" #searchForm="ngForm"
-            (submit)="searchEmployees(searchInput.value); $event.preventDefault()">
-            <input #searchInput name="search" class="form-control" type="search" placeholder="Search"
-               aria-label="Search">
-         </form>
-         <button type="button" class="btn btn-primary" (click)="openModal(null, 'add')">
-            <lucide-icon name="plus" [size]="16" [strokeWidth]="1.75"></lucide-icon>
-            Add Employee
-         </button>
-      </div>
+      <p class="result-count" aria-live="polite">
+         <ng-container *ngIf="loadState === 'ready'">
+            <ng-container *ngIf="searchTerm.trim(); else totalCount">
+               {{ filteredEmployees.length }} of {{ allEmployees.length }} matching
+            </ng-container>
+            <ng-template #totalCount>
+               {{ allEmployees.length }} {{ allEmployees.length === 1 ? 'employee' : 'employees' }}
+            </ng-template>
+         </ng-container>
+      </p>
+
+      <button type="button" class="btn btn-primary" (click)="openModal(null, 'add')">
+         <lucide-icon name="plus" [size]="16" [strokeWidth]="1.75"></lucide-icon>
+         Add Employee
+      </button>
    </div>
 
-   <div class="row">
-      <div *ngFor="let employee of employees">
-         <div class="subcard">
-            <div class="cardHearder">
-               <div class="employee-avatar">
-                  <img *ngIf="employee.imageUrl && !failedImages.has(employee.id)"
-                     src="{{employee.imageUrl}}" [alt]="employee.name" class="employeeProfile"
-                     (error)="failedImages.add(employee.id)">
-                  <span *ngIf="!employee.imageUrl || failedImages.has(employee.id)"
-                     class="avatar-initials">{{ getInitials(employee.name) }}</span>
-               </div>
-            </div>
-            <div class="nameJob">
-               <h5>{{employee?.name}}</h5>
-               <p>{{employee?.jobTitle}}
-               </p>
-            </div>
+   <!-- Table: rendered while loading (skeleton) and when there are rows to show.
+        The four states below are mutually exclusive. -->
+   <div class="table-wrap"
+      *ngIf="loadState === 'loading' || (loadState === 'ready' && filteredEmployees.length > 0)">
+      <table class="employee-table">
+         <caption class="visually-hidden">Employees</caption>
+         <thead>
+            <tr>
+               <th scope="col" class="col-person">Employee</th>
+               <th scope="col" class="col-title">Job title</th>
+               <th scope="col" class="col-email">Email</th>
+               <th scope="col" class="col-phone">Phone</th>
+               <th scope="col" class="col-code">Code</th>
+               <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+         </thead>
 
+         <!-- Loading placeholder. Lives inside the real table so it shares the
+              header and column widths rather than reflowing when data lands. -->
+         <tbody class="skeleton-body" *ngIf="loadState === 'loading'" aria-hidden="true">
+            <tr *ngFor="let row of skeletonRows">
+               <td class="col-person">
+                  <div class="person">
+                     <span class="skeleton skeleton-avatar"></span>
+                     <span class="skeleton skeleton-line"></span>
+                  </div>
+               </td>
+               <td class="col-title"><span class="skeleton skeleton-line"></span></td>
+               <td class="col-email"><span class="skeleton skeleton-line"></span></td>
+               <td class="col-phone"><span class="skeleton skeleton-line"></span></td>
+               <td class="col-code"><span class="skeleton skeleton-line"></span></td>
+               <td class="col-actions"><span class="skeleton skeleton-line skeleton-actions"></span></td>
+            </tr>
+         </tbody>
 
-            <div class="cardemployeeContactDetails">
-               <ul>
-                  <li>
-                     <span class="contact-info">
-                       <a href="#">{{employee?.email}}</a>
-                     </span>
-                     <lucide-icon name="mail" [size]="16" [strokeWidth]="1.75"></lucide-icon>
-                  </li>
-                  <li>
-                     <span class="contact-info">
-                      {{employee?.phone}}
-                     </span>
-                     <lucide-icon name="phone" [size]="16" [strokeWidth]="1.75"></lucide-icon>
-                  </li>
-               </ul>
-            </div>
-            <div class="card-actions">
-                  <button type="button" class="btn btn-secondary tooltips" data-tooltip="Edit"
-                     (click)="openModal(employee, 'edit')">
-                     <lucide-icon name="pencil" [size]="16" [strokeWidth]="1.75"></lucide-icon>
+         <tbody *ngIf="loadState === 'ready'" [class.stagger]="staggerIn">
+            <tr *ngFor="let employee of filteredEmployees; trackBy: trackById">
+               <td class="col-person">
+                  <div class="person">
+                     <app-avatar [name]="employee.name" [imageUrl]="employee.imageUrl" [size]="36"></app-avatar>
+                     <div class="person-text">
+                        <span class="person-name">{{ employee.name }}</span>
+                        <!-- Job title collapses into this cell on narrow viewports. -->
+                        <span class="person-subtitle">{{ employee.jobTitle }}</span>
+                     </div>
+                  </div>
+               </td>
+
+               <td class="col-title">{{ employee.jobTitle }}</td>
+
+               <td class="col-email">
+                  <a class="cell-link" [href]="'mailto:' + employee.email">{{ employee.email }}</a>
+               </td>
+
+               <td class="col-phone">
+                  <a class="cell-link" [href]="'tel:' + employee.phone">{{ employee.phone }}</a>
+               </td>
+
+               <td class="col-code">
+                  <button type="button" class="code-chip tooltips"
+                     [attr.data-tooltip]="copiedCodeId === employee.id ? 'Copied' : 'Copy full code'"
+                     (click)="copyCode(employee)">
+                     {{ shortCode(employee.employeeCode) }}
+                     <lucide-icon *ngIf="copiedCodeId === employee.id" name="check" [size]="11"
+                        [strokeWidth]="2.5"></lucide-icon>
                   </button>
-                  <button type="button" class="btn btn-secondary tooltips" data-tooltip="Delete"
-                     (click)="openModal(employee, 'delete')">
-                     <lucide-icon name="trash-2" [size]="16" [strokeWidth]="1.75"></lucide-icon>
-                  </button>
-            </div>
-         </div>
-      </div>
+               </td>
+
+               <td class="col-actions">
+                  <div class="row-actions">
+                     <button type="button" class="btn btn-secondary tooltips" data-tooltip="Edit"
+                        [attr.aria-label]="'Edit ' + employee.name" (click)="openModal(employee, 'edit')">
+                        <lucide-icon name="pencil" [size]="15" [strokeWidth]="1.75"></lucide-icon>
+                     </button>
+                     <button type="button" class="btn btn-secondary is-danger tooltips" data-tooltip="Delete"
+                        [attr.aria-label]="'Delete ' + employee.name" (click)="openModal(employee, 'delete')">
+                        <lucide-icon name="trash-2" [size]="15" [strokeWidth]="1.75"></lucide-icon>
+                     </button>
+                  </div>
+               </td>
+            </tr>
+         </tbody>
+      </table>
    </div>
+
+   <!-- Load failed -->
+   <app-empty-state *ngIf="loadState === 'error'"
+      icon="triangle-alert"
+      tone="error"
+      title="Couldn't load employees"
+      [body]="errorMessage"
+      actionLabel="Try again"
+      actionIcon="refresh-cw"
+      (action)="getEmployees()"></app-empty-state>
+
+   <!-- Search matched nothing (distinct from having no employees at all) -->
+   <app-empty-state *ngIf="loadState === 'ready' && allEmployees.length > 0 && filteredEmployees.length === 0"
+      icon="search-x"
+      title="No matches"
+      [body]="'Nothing matches “' + searchTerm.trim() + '”. Try a name, job title, email or phone number.'"
+      actionLabel="Clear search"
+      actionIcon="x"
+      (action)="clearSearch()"></app-empty-state>
+
+   <!-- Genuinely empty -->
+   <app-empty-state *ngIf="loadState === 'ready' && allEmployees.length === 0"
+      icon="inbox"
+      title="No employees yet"
+      body="Add your first employee and they'll show up here."
+      actionLabel="Add Employee"
+      actionIcon="plus"
+      (action)="openModal(null, 'add')"></app-empty-state>
 </div>
 
+
+<!-- Add Modal -->
 <div class="modal-overlay" *ngIf="activeModal === 'add'" (click)="closeModal()">
-   <div class="modal-content" (click)="$event.stopPropagation()">
+   <div class="modal-content" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="addModalTitle">
       <div class="modal-header">
-         <h5 class="modal-title">Add Employee</h5>
+         <h2 class="modal-title" id="addModalTitle">Add Employee</h2>
          <button type="button" class="close" (click)="closeModal()" aria-label="Close">
             <lucide-icon name="x" [size]="18" [strokeWidth]="1.75"></lucide-icon>
          </button>
@@ -97,8 +168,10 @@
                   required>
             </div>
             <div class="modal-footer">
-               <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
-               <button [disabled]="addForm.invalid" type="submit" class="btn btn-primary">Save changes</button>
+               <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+               <button [disabled]="addForm.invalid || isSubmitting" type="submit" class="btn btn-primary">
+                  {{ isSubmitting ? 'Saving…' : 'Save changes' }}
+               </button>
             </div>
          </form>
       </div>
@@ -107,9 +180,10 @@
 
 <!-- Edit Modal -->
 <div class="modal-overlay" *ngIf="activeModal === 'edit'" (click)="closeModal()">
-   <div class="modal-content" (click)="$event.stopPropagation()">
+   <div class="modal-content" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="editModalTitle">
       <div class="modal-header">
-         <h5 class="modal-title">Edit Employee {{editEmployee?.name}}</h5>
+         <h2 class="modal-title" id="editModalTitle">Edit {{ editEmployee?.name }}</h2>
          <button type="button" class="close" (click)="closeModal()" aria-label="Close">
             <lucide-icon name="x" [size]="18" [strokeWidth]="1.75"></lucide-icon>
          </button>
@@ -117,38 +191,38 @@
       <div class="modal-body">
          <form #editForm="ngForm">
             <div class="form-group">
-               <label for="name">Name</label>
-               <input type="text" ngModel="{{editEmployee?.name}}" name="name" class="form-control" id="name"
-                  aria-describedby="emailHelp" placeholder="Name">
+               <label for="editName">Name</label>
+               <input type="text" ngModel="{{editEmployee?.name}}" name="name" class="form-control" id="editName"
+                  placeholder="Name">
             </div>
-            <input type="hidden" ngModel="{{editEmployee?.id}}" name="id" class="form-control" id="id"
-               placeholder="Email">
-            <input type="hidden" ngModel="{{editEmployee?.employeeCode}}" name="userCode" class="form-control"
-               id="userCode" placeholder="Email">
+            <input type="hidden" ngModel="{{editEmployee?.id}}" name="id" id="editId">
+            <input type="hidden" ngModel="{{editEmployee?.employeeCode}}" name="userCode" id="editUserCode">
             <div class="form-group">
-               <label for="email">Email Address</label>
-               <input type="email" ngModel="{{editEmployee?.email}}" name="email" class="form-control" id="email"
+               <label for="editEmail">Email Address</label>
+               <input type="email" ngModel="{{editEmployee?.email}}" name="email" class="form-control" id="editEmail"
                   placeholder="Email">
             </div>
             <div class="form-group">
-               <label for="jobTitle">Job title</label>
+               <label for="editJobTitle">Job title</label>
                <input type="text" ngModel="{{editEmployee?.jobTitle}}" name="jobTitle" class="form-control"
-                  id="jobTitle" placeholder="Job title">
+                  id="editJobTitle" placeholder="Job title">
             </div>
             <div class="form-group">
-               <label for="phone">Phone</label>
-               <input type="text" ngModel="{{editEmployee?.phone}}" name="phone" class="form-control" id="phone"
+               <label for="editPhone">Phone</label>
+               <input type="text" ngModel="{{editEmployee?.phone}}" name="phone" class="form-control" id="editPhone"
                   placeholder="Phone">
             </div>
             <div class="form-group">
-               <label for="imageUrl">Image URL</label>
+               <label for="editImageUrl">Image URL</label>
                <input type="text" ngModel="{{editEmployee?.imageUrl}}" name="imageUrl" class="form-control"
-                  id="imageUrl" placeholder="Image URL">
+                  id="editImageUrl" placeholder="Image URL">
             </div>
             <div class="modal-footer">
-               <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
-               <button type="button" (click)="onUpdateEmloyee(editForm.value)" class="btn btn-primary">Save
-                  changes</button>
+               <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+               <button type="button" [disabled]="isSubmitting" (click)="onUpdateEmloyee(editForm.value)"
+                  class="btn btn-primary">
+                  {{ isSubmitting ? 'Saving…' : 'Save changes' }}
+               </button>
             </div>
          </form>
       </div>
@@ -157,27 +231,25 @@
 
 <!-- Delete Modal -->
 <div class="modal-overlay" *ngIf="activeModal === 'delete'" (click)="closeModal()">
-   <div class="modal-content" (click)="$event.stopPropagation()">
+   <div class="modal-content is-danger" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="deleteModalTitle">
       <div class="modal-header">
-         <h5 class="modal-title">Delete Employee</h5>
+         <h2 class="modal-title" id="deleteModalTitle">Delete employee</h2>
          <button type="button" class="close" (click)="closeModal()" aria-label="Close">
             <lucide-icon name="x" [size]="18" [strokeWidth]="1.75"></lucide-icon>
          </button>
       </div>
       <div class="modal-body">
-         <p>Are you sure you want to delete employee {{deleteEmployee?.name}}?</p>
+         <p class="delete-copy">
+            Delete <strong>{{ deleteEmployee?.name }}</strong>? This can't be undone.
+         </p>
          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeModal()">No</button>
-            <button type="button" (click)="onDeleteEmloyee(deleteEmployee!.id)" class="btn btn-danger">Yes</button>
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+            <button type="button" [disabled]="isSubmitting" (click)="onDeleteEmloyee(deleteEmployee!.id)"
+               class="btn btn-danger">
+               {{ isSubmitting ? 'Deleting…' : 'Delete employee' }}
+            </button>
          </div>
       </div>
-   </div>
-</div>
-
-<!-- Notification for no employees -->
-<div *ngIf="employees?.length === 0">
-   <div class="alert alert-info" role="alert">
-      <h4 class="alert-heading">NO EMPLOYEES!</h4>
-      <p>No Employees were found.</p>
    </div>
 </div>

@@ -1,12 +1,16 @@
-<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed">
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed" [class.drawer-open]="drawerOpen">
 
-   <aside class="sidebar">
+   <!-- Scrim: mobile only, closes the drawer. Hidden from AT since Escape and
+        the close button both do the same job. -->
+   <div class="shell-scrim" *ngIf="drawerOpen" (click)="closeDrawer()" aria-hidden="true"></div>
+
+   <aside #sidebar class="sidebar" (keydown)="onDrawerKeydown($event)">
       <div class="sidebar-brand">
          <span class="sidebar-brand-mark">EM</span>
          <span class="sidebar-label sidebar-brand-name">Employee Manager</span>
       </div>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" aria-label="Main">
          <a routerLink="/home" routerLinkActive="active" class="sidebar-link tooltips"
             [attr.data-tooltip]="sidebarCollapsed ? 'Employees' : null">
             <lucide-icon name="layout-dashboard" [size]="20" [strokeWidth]="1.75"></lucide-icon>
@@ -15,11 +19,6 @@
       </nav>
 
       <div class="sidebar-footer">
-         <button type="button" class="sidebar-link tooltips" (click)="onLogout()"
-            [attr.data-tooltip]="sidebarCollapsed ? 'Log out' : null">
-            <lucide-icon name="log-out" [size]="20" [strokeWidth]="1.75"></lucide-icon>
-            <span class="sidebar-label">Log out</span>
-         </button>
          <button type="button" class="sidebar-link sidebar-toggle" (click)="toggleSidebar()"
             [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
             <lucide-icon name="panel-left" [size]="20" [strokeWidth]="1.75"></lucide-icon>
@@ -30,18 +29,26 @@
 
    <div class="shell-content">
       <header class="topbar">
-         <button type="button" class="topbar-link">
-            <lucide-icon name="calendar" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-            Calendar
+         <button type="button" class="topbar-menu" (click)="openDrawer()" aria-label="Open navigation">
+            <lucide-icon name="menu" [size]="20" [strokeWidth]="1.75"></lucide-icon>
          </button>
-         <button type="button" class="topbar-link">
-            <lucide-icon name="users" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-            Candidates
-         </button>
-         <button type="button" class="topbar-link">
-            <lucide-icon name="briefcase" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-            Career Site
-         </button>
+
+         <h1 class="topbar-title">{{ pageTitle }}</h1>
+
+         <!-- The wrapper takes the slack so .searchBar stays shrink-wrapped
+              around the input — its ::before magnifier anchors to it. -->
+         <div class="topbar-search">
+            <form class="searchBar" (submit)="$event.preventDefault()" role="search">
+               <label class="visually-hidden" for="globalSearch">Search employees</label>
+               <input id="globalSearch" name="search" class="form-control" type="search"
+                  placeholder="Search employees" autocomplete="off"
+                  [value]="searchTerm" (input)="onSearch($any($event.target).value)">
+            </form>
+         </div>
+
+         <app-theme-toggle class="topbar-theme"></app-theme-toggle>
+
+         <app-user-menu class="topbar-user" [user]="currentUser" (logout)="onLogout()"></app-user-menu>
       </header>
 
       <main class="page-content">
@@ -50,3 +57,5 @@
    </div>
 
 </div>
+
+<app-toast-host></app-toast-host>

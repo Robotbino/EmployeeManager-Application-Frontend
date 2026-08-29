@@ -1,7 +1,146 @@
+/* ══════════════════════════════════════════════════════════════
+   EmployeeManager — warm dual theme
+   See docs/adr/0003-light-and-dark-with-a-toggle.md
+
+   Light is the base on bare :root. Dark applies when the system
+   asks for it (unless the user explicitly chose light) and
+   whenever the user explicitly chose dark.
+
+   The dark values live in ONE mixin so the two blocks that apply
+   them cannot drift apart. Components must never reference a
+   palette value directly — only the role tokens below.
+   ══════════════════════════════════════════════════════════════ */
+
+@mixin theme-dark {
+  color-scheme: dark;
+
+  /* Surfaces — ground is deliberately not near-black. */
+  --ground: #3A362F;
+  --chrome: #413D35;
+  --surface: #48433A;
+  --raised: #524C42;
+  --inset: #322E29;
+  --hover: #524C42;
+
+  /* Text */
+  --text-primary: #F5EBDB;
+  --text-secondary: #C0B9AC;
+  --text-tertiary: #B8B1A4;
+  --text-inverse: #2A2720;
+
+  /* Accents — lifted well above their light-theme values; the
+     originals (#4A5E41 / #9C4E2F) are unreadable on this ground. */
+  --accent: #B8D4AA;
+  --accent-strong: #C9E0BC;
+  --accent-tint: rgba(184, 212, 170, 0.14);
+  --accent-border: rgba(184, 212, 170, 0.45);
+  --accent-hot: #E09E77;
+  --accent-hot-tint: rgba(224, 158, 119, 0.16);
+
+  --danger: #F29583;
+  --danger-strong: #F7A897;
+  --danger-tint: rgba(242, 149, 131, 0.16);
+  --danger-border: rgba(242, 149, 131, 0.45);
+
+  /* Lines */
+  --border: #5E584C;
+  --border-strong: #726B5D;
+
+  /* Effects — on dark, depth comes from surface steps, not shadow. */
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.40);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.50);
+  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.60);
+  --scrim: rgba(10, 10, 9, 0.62);
+  --skeleton-sheen: rgba(245, 235, 219, 0.07);
+  --auth-bloom: rgba(224, 158, 119, 0.10);
+  --focus-ring: 0 0 0 3px rgba(184, 212, 170, 0.38);
+  --focus-ring-danger: 0 0 0 3px rgba(242, 149, 131, 0.38);
+}
+
 :root {
+  color-scheme: light;
+
+  /* ── Surfaces ─────────────────────────────────────────────── */
+  --ground: #F4EDE1;
+  --chrome: #FBF7EF;
+  --surface: #FFFFFF;
+  --raised: #FFFFFF;
+  --inset: #FAF6EE;
+  --hover: #F1EBDF;
+
+  /* ── Text ─────────────────────────────────────────────────── */
+  --text-primary: #2A2A28;
+  --text-secondary: #5C574E;
+  --text-tertiary: #6E685E;
+  --text-inverse: #FFFFFF;
+
+  /* ── Accents ──────────────────────────────────────────────── */
+  --accent: #4A5E41;
+  --accent-strong: #3C4E35;
+  --accent-tint: rgba(74, 94, 65, 0.10);
+  --accent-border: rgba(74, 94, 65, 0.35);
+  --accent-hot: #9C4E2F;
+  --accent-hot-tint: rgba(156, 78, 47, 0.10);
+
+  --danger: #93291F;
+  --danger-strong: #7A1F17;
+  --danger-tint: rgba(147, 41, 31, 0.08);
+  --danger-border: rgba(147, 41, 31, 0.30);
+
+  /* ── Lines ────────────────────────────────────────────────── */
+  --border: #E4DBCA;
+  --border-strong: #CDC1AB;
+
+  /* ── Effects ──────────────────────────────────────────────── */
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.60);
+  --shadow-xs: 0 1px 2px rgba(42, 42, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(42, 42, 40, 0.08);
+  --shadow-md: 0 4px 12px rgba(42, 42, 40, 0.10);
+  --shadow-lg: 0 12px 28px rgba(42, 42, 40, 0.12);
+  --shadow-xl: 0 24px 48px rgba(42, 42, 40, 0.16);
+  --scrim: rgba(42, 42, 40, 0.38);
+  --skeleton-sheen: rgba(42, 42, 40, 0.06);
+  --auth-bloom: rgba(156, 78, 47, 0.07);
+  --focus-ring: 0 0 0 3px rgba(74, 94, 65, 0.28);
+  --focus-ring-danger: 0 0 0 3px rgba(147, 41, 31, 0.28);
+}
+
+/* System preference, unless the user explicitly asked for light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { @include theme-dark; }
+}
+
+/* Explicit user choice always wins. */
+:root[data-theme='dark'] { @include theme-dark; }
+
+:root {
+  /* ── Theme-independent tokens ─────────────────────────────────
+     Aliases resolve lazily through var(), so they follow whichever
+     palette is active and never need duplicating per theme.
+     ─────────────────────────────────────────────────────────── */
+  --bg-app: var(--ground);
+  --bg-page: var(--ground);
+  --bg-chrome: var(--chrome);
+  --bg-inset: var(--inset);
+  --surface-raised: var(--raised);
+  --bg-primary: var(--surface);
+  --surface-elevated: var(--raised);
+  --color-primary: var(--accent);
+  --color-accent: var(--accent-hot);
+  --color-danger: var(--danger);
+  --border-light: var(--border);
+  --border-medium: var(--border-strong);
+  --text-muted: var(--text-tertiary);
+
   /* ── Typography ───────────────────────────────────────────── */
-  --ff-heading: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif; /* weight 500 only */
-  --ff-body: 'Inter', system-ui, -apple-system, sans-serif;              /* 400/500; 600 max */
+  --ff-heading: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ff-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  /* Plex Mono is the body face's own companion, so the employee-code
+     chips finally match the text around them. */
+  --ff-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
@@ -14,35 +153,6 @@
   --text-xl: 1.25rem;      /* 20px */
   --text-2xl: 1.5rem;      /* 24px */
   --text-3xl: 1.875rem;    /* 30px */
-
-  /* ── Palette ──────────────────────────────────────────────── */
-  --sage: #607456;
-  --sage-hover: #52644A;
-  --sage-tint: rgba(96, 116, 86, 0.10);
-  --cream: #EEE0CC;                     /* page background ONLY */
-  --terracotta: #BA6A4C;
-  --terracotta-tint: rgba(186, 106, 76, 0.12);
-  --deep-red: #7B2525;
-  --deep-red-hover: #641E1E;
-  --ink: #2A2A28;
-  --ink-muted: #6B6B66;
-  --surface: #FFFFFF;
-  --border: #E0D6C4;                    /* warm hairline derived from cream */
-  --border-strong: #CBBFA8;
-
-  /* ── Semantic aliases (names kept for low-churn templates) ── */
-  --bg-page: var(--cream);
-  --bg-primary: var(--surface);
-  --surface-elevated: var(--surface);
-  --text-primary: var(--ink);          /* ALL body/table/form text */
-  --text-secondary: var(--ink-muted);
-  --text-tertiary: var(--ink-muted);
-  --text-inverse: #FFFFFF;
-  --color-primary: var(--sage);
-  --color-accent: var(--terracotta);
-  --color-danger: var(--deep-red);
-  --border-light: var(--border);
-  --border-medium: var(--border-strong);
 
   /* ── Layout ───────────────────────────────────────────────── */
   --sidebar-w: 260px;
@@ -58,24 +168,24 @@
   --space-2xl: 3rem;       /* 48px */
   --space-3xl: 4rem;       /* 64px */
 
-  /* Border Radius */
+  /* Border Radius — kept tight; this is a data-dense tool. */
   --radius-sm: 0.25rem;    /* 4px */
   --radius-md: 0.5rem;     /* 8px */
   --radius-lg: 0.75rem;    /* 12px */
   --radius-xl: 1rem;       /* 16px */
   --radius-full: 9999px;
 
-  /* Shadows — soft, warm, minimal */
-  --shadow-xs: 0 1px 2px 0 rgba(42, 42, 40, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(42, 42, 40, 0.06), 0 1px 2px 0 rgba(42, 42, 40, 0.04);
-  --shadow-md: 0 4px 10px -2px rgba(42, 42, 40, 0.08);
-  --shadow-lg: 0 12px 24px -6px rgba(42, 42, 40, 0.10);
-  --shadow-xl: 0 20px 40px -8px rgba(42, 42, 40, 0.14);
+  /* ── Motion ───────────────────────────────────────────────── */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 150ms var(--ease-out-quart);
+  --transition-base: 200ms var(--ease-out-quart);
+  --transition-slow: 320ms var(--ease-out-expo);
 
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --z-drawer: 900;
+  --z-modal: 1000;
+  --z-tooltip: 1100;
+  --z-toast: 1200;
 }
 
 * {
@@ -92,7 +202,7 @@ html {
 
 body {
   min-height: 100vh;
-  background-color: var(--bg-page);
+  background-color: var(--bg-app);
   font-family: var(--ff-body);
   font-weight: var(--fw-regular);
   color: var(--text-primary);
@@ -107,42 +217,26 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.01em;
 }
 
-/* Sage is reserved for headings ≥24px (--text-2xl); smaller headings stay ink. */
 h1 {
   font-size: var(--text-3xl);
-  color: var(--sage);
 }
 
-/* Lucide icons inherit currentColor and align with adjacent text. */
+::selection {
+  background-color: var(--accent-tint);
+  color: var(--text-primary);
+}
+
 lucide-icon {
   display: inline-flex;
   align-items: center;
 }
 
-/* ── Search input ─────────────────────────────────────────── */
-.searchBar {
-  display: flex;
-}
-
-.searchBar .form-control {
-  width: 260px;
-  padding-left: 2.5rem;
-  font-size: var(--text-sm);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236B6B66' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 14px center;
-  background-size: 16px;
-}
-
-/* ── Card grid row ────────────────────────────────────────── */
-.row {
-  margin: var(--space-xl) 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: var(--space-lg);
-  width: 100%;
+/* Global focus fallback — every interactive element must be visible
+   when tabbed to, in both themes. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
 }
 
 /* ── Buttons ──────────────────────────────────────────────── */
@@ -153,7 +247,8 @@ lucide-icon {
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+              color var(--transition-fast);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -161,50 +256,71 @@ lucide-icon {
   gap: var(--space-xs);
   text-decoration: none;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--sage-tint);
+  box-shadow: var(--focus-ring);
 }
 
 .btn-primary {
-  background-color: var(--sage);
+  background-color: var(--accent);
   color: var(--text-inverse);
-  border-color: var(--sage);
+  border-color: var(--accent);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--sage-hover);
-  border-color: var(--sage-hover);
+  background-color: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 .btn-primary:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .btn-secondary {
   background-color: var(--surface);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   border-color: var(--border-strong);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--terracotta-tint);
-  border-color: var(--terracotta);
-  color: var(--terracotta);
+  background-color: var(--hover);
+  border-color: var(--accent-hot);
+  color: var(--accent-hot);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--hover);
+  color: var(--text-primary);
 }
 
 .btn-danger {
-  background-color: var(--deep-red);
+  background-color: var(--danger);
   color: var(--text-inverse);
-  border-color: var(--deep-red);
+  border-color: var(--danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: var(--deep-red-hover);
-  border-color: var(--deep-red-hover);
+  background-color: var(--danger-strong);
+  border-color: var(--danger-strong);
+}
+
+.btn-danger:focus-visible {
+  box-shadow: var(--focus-ring-danger);
 }
 
 /* ── Forms ────────────────────────────────────────────────── */
@@ -217,7 +333,7 @@ lucide-icon {
   margin-bottom: var(--space-xs);
   font-weight: var(--fw-medium);
   font-size: var(--text-sm);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .form-control {
@@ -226,7 +342,7 @@ lucide-icon {
   font-size: var(--text-base);
   font-family: var(--ff-body);
   color: var(--text-primary);
-  background-color: var(--surface);
+  background-color: var(--inset);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -234,29 +350,75 @@ lucide-icon {
 
 .form-control:focus {
   outline: none;
-  border-color: var(--sage);
-  box-shadow: 0 0 0 3px var(--sage-tint);
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .form-control::placeholder {
   color: var(--text-tertiary);
 }
 
-.form-control:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 30px var(--surface) inset !important;
-  -webkit-text-fill-color: var(--ink) !important;
+/* Chrome paints autofilled inputs with its own background. The only
+   reliable defeat is a very large inset shadow in our own colour. */
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:hover,
+.form-control:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 40px var(--inset) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary);
   transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ── Search input ─────────────────────────────────────────────
+   The magnifier is a mask rather than a coloured SVG so it takes
+   its colour from a token and follows the theme.
+   ─────────────────────────────────────────────────────────── */
+.searchBar {
+  display: flex;
+  position: relative;
+}
+
+.searchBar::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background-color: var(--text-tertiary);
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.searchBar .form-control {
+  width: 280px;
+  max-width: 100%;
+  padding-left: 2.5rem;
+  font-size: var(--text-sm);
 }
 
 /* ── Auth pages (login / register) ────────────────────────── */
 .auth-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   padding: var(--space-xl);
-  background-color: var(--cream);
+  background-color: var(--bg-app);
+  /* A single soft warm bloom keeps the page from reading as flat. */
+  background-image: radial-gradient(60rem 40rem at 50% -10%, var(--auth-bloom), transparent 70%);
+}
+
+/* Theme control on the signed-out pages, so the preference is reachable
+   before there is a topbar to hold it. */
+.auth-theme {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
 }
 
 .auth-logo {
@@ -264,14 +426,14 @@ lucide-icon {
   height: 64px;
   border-radius: var(--radius-full);
   object-fit: cover;
-  border: 3px solid var(--surface);
-  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .auth-title {
   margin: var(--space-md) 0 var(--space-lg);
   font-size: var(--text-2xl);
-  color: var(--sage);
+  color: var(--text-primary);
   text-align: center;
 }
 
@@ -282,7 +444,7 @@ lucide-icon {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg), var(--highlight-top);
 }
 
 .auth-options {
@@ -296,7 +458,7 @@ lucide-icon {
 }
 
 .auth-options a {
-  color: var(--terracotta);
+  color: var(--accent-hot);
   text-decoration: none;
 }
 
@@ -311,12 +473,13 @@ lucide-icon {
 }
 
 .auth-check input {
-  accent-color: var(--sage);
+  accent-color: var(--accent);
 }
 
 .auth-submit {
   width: 100%;
   margin-top: var(--space-xs);
+  padding: var(--space-md);
 }
 
 .auth-alt {
@@ -327,7 +490,7 @@ lucide-icon {
 }
 
 .auth-alt a {
-  color: var(--sage);
+  color: var(--accent);
   font-weight: var(--fw-medium);
   text-decoration: none;
 }
@@ -343,19 +506,19 @@ lucide-icon {
 }
 
 @keyframes modal-rise-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background-color: rgba(42, 42, 40, 0.40);
+  background-color: var(--scrim);
   animation: overlay-fade-in var(--transition-fast);
 }
 
@@ -364,10 +527,10 @@ lucide-icon {
   max-width: 480px;
   max-height: calc(100vh - var(--space-2xl));
   overflow-y: auto;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
+  background-color: var(--raised);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  box-shadow: var(--shadow-xl), var(--highlight-top);
   animation: modal-rise-in var(--transition-base);
 }
 
@@ -375,6 +538,7 @@ lucide-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-md);
   padding: var(--space-lg);
   border-bottom: 1px solid var(--border);
 }
@@ -389,6 +553,7 @@ lucide-icon {
 
 .modal-body {
   padding: var(--space-lg);
+  color: var(--text-secondary);
 }
 
 .modal-footer {
@@ -398,6 +563,15 @@ lucide-icon {
   padding-top: var(--space-md);
   margin-top: var(--space-md);
   border-top: 1px solid var(--border);
+}
+
+/* Delete confirmation carries danger weight, not neutral chrome. */
+.modal-content.is-danger {
+  border-color: var(--danger-border);
+}
+
+.modal-content.is-danger .modal-header {
+  background-color: var(--danger-tint);
 }
 
 .close {
@@ -414,27 +588,28 @@ lucide-icon {
 }
 
 .close:hover {
-  background-color: var(--sage-tint);
+  background-color: var(--hover);
   color: var(--text-primary);
 }
 
-/* ── Alerts ───────────────────────────────────────────────── */
+/* ── Alerts (inline, form-scoped) ─────────────────────────── */
 .alert {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-lg);
-  margin-top: var(--space-xl);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  font-size: var(--text-sm);
   color: var(--text-primary);
 }
 
 .alert-info {
-  background-color: var(--sage-tint);
-  border-color: var(--sage);
+  background-color: var(--accent-tint);
+  border-color: var(--accent-border);
 }
 
 .alert-danger {
-  background-color: var(--terracotta-tint);
-  border-color: var(--terracotta);
+  background-color: var(--danger-tint);
+  border-color: var(--danger-border);
 }
 
 .alert-heading {
@@ -445,26 +620,81 @@ lucide-icon {
   margin-bottom: var(--space-sm);
 }
 
-/* ── CSS-only tooltip (card actions + collapsed sidebar) ──── */
+/* ── Monospace identifier chip (employee code) ────────────── */
+.code-chip {
+  font-family: var(--ff-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background-color: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-xs);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.code-chip:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── CSS-only tooltip ─────────────────────────────────────── */
 .tooltips {
   position: relative;
 }
 
-.tooltips[data-tooltip]:hover::after {
+.tooltips[data-tooltip]:hover::after,
+.tooltips[data-tooltip]:focus-visible::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
-  background-color: var(--ink);
-  color: var(--text-inverse);
+  background-color: var(--raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   font-size: var(--text-xs);
   font-weight: var(--fw-medium);
   white-space: nowrap;
   pointer-events: none;
-  z-index: 1100;
+  z-index: var(--z-tooltip);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── Skeleton shimmer (shared by loading placeholders) ────── */
+@keyframes skeleton-sweep {
+  from { background-position: -180% 0; }
+  to   { background-position: 180% 0; }
+}
+
+.skeleton {
+  background-color: var(--hover);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-sheen) 50%,
+    transparent 100%
+  );
+  background-size: 180% 100%;
+  background-repeat: no-repeat;
+  border-radius: var(--radius-sm);
+  animation: skeleton-sweep 1.5s var(--ease-out-quart) infinite;
+}
+
+/* ── Utilities ────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ── Reduced-motion guard ─────────────────────────────────── */
@@ -475,5 +705,6 @@ lucide-icon {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

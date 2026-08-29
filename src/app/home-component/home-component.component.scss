@@ -1,154 +1,262 @@
-/* ── Page header ──────────────────────────────────────────── */
+/* ── Page header ──────────────────────────────────────────────
+   The page title now lives in the topbar, so this row carries only
+   the result count and the primary action.
+   ─────────────────────────────────────────────────────────── */
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
   flex-wrap: wrap;
+  margin-bottom: var(--space-lg);
+  min-height: 36px;
 }
 
-.page-title {
+.result-count {
   margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 
-.page-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-/* ── Employee card ────────────────────────────────────────── */
-.subcard {
-  display: flex;
-  width: 300px;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
+/* ── Table ────────────────────────────────────────────────── */
+.table-wrap {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+  overflow: hidden;
+  box-shadow: var(--highlight-top);
 }
 
-.subcard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
+.employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
 }
 
-.cardHearder {
-  display: flex;
-  justify-content: center;
-  padding-top: var(--space-sm);
+.employee-table thead th {
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--inset);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* Secondary, not muted: at 12px uppercase these are scannable labels and the
+     muted tone only reaches ~4.7:1, which is too close to the AA floor. */
+  color: var(--text-secondary);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.employee-avatar {
-  width: 96px;
-  height: 96px;
-}
-
-.employeeProfile {
-  width: 96px;
-  height: 96px;
-  border-radius: var(--radius-full);
-  object-fit: cover;
-  border: 3px solid var(--border);
-  background-color: var(--cream);
-}
-
-.avatar-initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: var(--radius-full);
-  border: 3px solid var(--border);
-  background-color: var(--sage-tint);
-  color: var(--sage);
-  font-family: var(--ff-heading);
-  font-weight: var(--fw-medium);
-  font-size: var(--text-2xl);
-}
-
-.nameJob {
-  text-align: center;
-}
-
-.nameJob h5 {
-  font-family: var(--ff-heading);
-  font-size: var(--text-lg);
-  font-weight: var(--fw-medium);
-  color: var(--text-primary);
-  margin: 0 0 var(--space-xs) 0;
-}
-
-.nameJob p {
+.employee-table tbody td {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
   font-size: var(--text-sm);
   color: var(--text-secondary);
-  margin: 0;
+  vertical-align: middle;
 }
 
-.cardemployeeContactDetails {
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  background-color: var(--cream);
-  border: 1px solid var(--border);
+.employee-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.cardemployeeContactDetails ul {
-  list-style: none;
-  padding-left: 0;
-  margin: 0;
-  width: 100%;
+.employee-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.employee-table tbody tr:hover {
+  background-color: var(--hover);
+}
+
+/* ── Person cell ──────────────────────────────────────────── */
+.person {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.cardemployeeContactDetails li {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
   align-items: center;
   gap: var(--space-md);
-  color: var(--text-primary);
+  min-width: 0;
+}
+
+.person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.person-name {
   font-size: var(--text-sm);
-}
-
-.cardemployeeContactDetails li lucide-icon {
-  flex-shrink: 0;
-  color: var(--sage);
-}
-
-.contact-info {
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.contact-info a {
-  color: var(--text-primary);
-  text-decoration: none;
+/* Only appears once the Job title column has been dropped. */
+.person-subtitle {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.contact-info a:hover {
-  color: var(--sage);
+.cell-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.cell-link:hover {
+  color: var(--accent);
   text-decoration: underline;
 }
 
-/* ── Card actions ─────────────────────────────────────────── */
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
+.col-code .code-chip {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-xs);
-  margin-top: auto;
 }
 
-.card-actions .btn {
+/* ── Row actions ──────────────────────────────────────────── */
+.col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: var(--space-xs);
+}
+
+.row-actions .btn {
   padding: var(--space-xs);
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+}
+
+.row-actions .btn.is-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* On pointer devices the actions stay quiet until the row is engaged.
+   Touch devices have no hover, so they remain visible there. */
+@media (hover: hover) {
+  .row-actions {
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  tr:hover .row-actions,
+  .row-actions:focus-within {
+    opacity: 1;
+  }
+}
+
+/* ── Loading skeleton ─────────────────────────────────────────
+   Widths vary per row so the placeholder reads as content rather
+   than as a barcode.
+   ─────────────────────────────────────────────────────────── */
+.skeleton-body .skeleton-line {
+  display: block;
+  height: 0.75rem;
+  width: 70%;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-body .person .skeleton-line {
+  flex: 1;
+}
+
+.skeleton-avatar {
   width: 36px;
   height: 36px;
-  min-width: 36px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.skeleton-actions {
+  width: 48px;
+  margin-left: auto;
+}
+
+.skeleton-body tr:nth-child(1) .col-title .skeleton-line { width: 78%; }
+.skeleton-body tr:nth-child(2) .col-title .skeleton-line { width: 58%; }
+.skeleton-body tr:nth-child(3) .col-title .skeleton-line { width: 84%; }
+.skeleton-body tr:nth-child(4) .col-title .skeleton-line { width: 64%; }
+.skeleton-body tr:nth-child(5) .col-title .skeleton-line { width: 72%; }
+
+.skeleton-body tr:nth-child(1) .col-email .skeleton-line { width: 86%; }
+.skeleton-body tr:nth-child(2) .col-email .skeleton-line { width: 68%; }
+.skeleton-body tr:nth-child(3) .col-email .skeleton-line { width: 92%; }
+.skeleton-body tr:nth-child(4) .col-email .skeleton-line { width: 74%; }
+.skeleton-body tr:nth-child(5) .col-email .skeleton-line { width: 80%; }
+
+.skeleton-body tr:nth-child(odd) .person .skeleton-line { max-width: 62%; }
+.skeleton-body tr:nth-child(even) .person .skeleton-line { max-width: 48%; }
+
+/* ── First-paint stagger ──────────────────────────────────────
+   One of the two deliberate motion moments. Applied only on the
+   first successful load, never on re-filter or refetch.
+   ─────────────────────────────────────────────────────────── */
+@keyframes row-rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stagger tr {
+  animation: row-rise-in 320ms var(--ease-out-expo) both;
+}
+
+.stagger tr:nth-child(1)  { animation-delay: 0ms; }
+.stagger tr:nth-child(2)  { animation-delay: 40ms; }
+.stagger tr:nth-child(3)  { animation-delay: 80ms; }
+.stagger tr:nth-child(4)  { animation-delay: 120ms; }
+.stagger tr:nth-child(5)  { animation-delay: 160ms; }
+.stagger tr:nth-child(6)  { animation-delay: 200ms; }
+.stagger tr:nth-child(7)  { animation-delay: 240ms; }
+.stagger tr:nth-child(8)  { animation-delay: 280ms; }
+/* Past this the delay would outlast the data being useful. */
+.stagger tr:nth-child(n+9) { animation-delay: 320ms; }
+
+.delete-copy {
+  color: var(--text-secondary);
+}
+
+.delete-copy strong {
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+}
+
+/* ── Progressive column hiding ────────────────────────────────
+   Columns drop by inverse priority as width is lost:
+   Code -> Phone -> Email -> Job title (which folds into the
+   person cell as a subtitle rather than disappearing).
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .col-code { display: none; }
+}
+
+@media (max-width: 940px) {
+  .col-phone { display: none; }
+}
+
+@media (max-width: 780px) {
+  .col-email { display: none; }
+}
+
+@media (max-width: 600px) {
+  .col-title { display: none; }
+
+  .person-subtitle { display: block; }
+
+  .employee-table tbody td {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  /* No hover on touch, so actions must always be reachable. */
+  .row-actions { opacity: 1; }
 }

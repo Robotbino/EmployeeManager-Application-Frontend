@@ -31,7 +31,8 @@ module.exports = defineConfig([
           style: "kebab-case",
         },
       ],
-      // Project constraint: NgModule-based app, no standalone components.
+      // NgModule-based shell; shared UI primitives are standalone and imported
+      // into AppModule. Neither style is being migrated to, so do not nag.
       "@angular-eslint/prefer-standalone": "off",
       // Existing codebase style: constructor injection throughout.
       "@angular-eslint/prefer-inject": "off",

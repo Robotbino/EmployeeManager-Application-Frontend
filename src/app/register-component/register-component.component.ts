@@ -2,11 +2,9 @@ import { Component } from '@angular/core';
 import { AuthService, RegisterRequest } from '../auth-service.service';
 import { Router } from '@angular/router';
 
-
-
 @Component({
   selector: 'app-register-component',
-  standalone:false,
+  standalone: false,
   templateUrl: './register-component.component.html',
   styleUrl: './register-component.component.scss'
 })
@@ -30,17 +28,13 @@ export class RegisterComponentComponent {
   onRegister(): void {
     this.errorMessage = '';
     this.isLoading = true;
-    console.log("Register button clicked");
-    console.log(this.registerData);
+
     this.authService.register(this.registerData).subscribe({
-      next: (response) => {
-        console.log('Registration successful', response);
+      next: () => {
         this.isLoading = false;
-        // Redirect to dashboard or home page after successful registration
         this.router.navigate(['/login']);
       },
       error: (error) => {
-        console.error('Registration failed', error);
         this.errorMessage = error.error?.message || 'Registration failed. Please try again.';
         this.isLoading = false;
       }

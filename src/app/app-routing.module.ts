@@ -15,7 +15,7 @@ const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
-      { path: 'home', component: HomeComponentComponent },
+      { path: 'home', component: HomeComponentComponent, data: { title: 'Employees' } },
     ],
   },
   { path: '**', redirectTo: 'login' },
